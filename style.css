@@ -1,0 +1,451 @@
+
+:root {
+  --bg: #07101e;
+  --panel: rgba(15, 25, 42, 0.72);
+  --panel-2: rgba(18, 30, 50, 0.82);
+  --stroke: rgba(148, 163, 184, 0.32);
+  --stroke-strong: rgba(226, 232, 240, 0.55);
+  --ink: #eef4ff;
+  --ink-2: #b8c2d4;
+  --ink-3: #78869c;
+  --active: #3b82f6;
+  --active-soft: #8bbcff;
+  --active-glow: rgba(59, 130, 246, 0.72);
+  --green: #2bd35f;
+  --temp: #ff5a66;
+  --depth: #60a5fa;
+  --ec: #8cf36e;
+  --wire: rgba(148, 163, 184, 0.38);
+  --rf: #3b82f6;
+  --ip: #b9c7dd;
+  --sans: "Helvetica Neue", Helvetica, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #050b15;
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow: auto;
+}
+
+#viewport {
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(1000px 680px at 22% 40%, rgba(35, 86, 160, .22), transparent 65%),
+    radial-gradient(1100px 780px at 78% 30%, rgba(31, 63, 110, .22), transparent 65%),
+    linear-gradient(135deg, #0d1828 0%, #07101e 48%, #050b15 100%);
+}
+
+#stage {
+  width: 100%;
+  height: auto;
+  min-height: var(--diagram-h, 1080px);
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  box-shadow: inset 0 0 160px rgba(0,0,0,.35);
+}
+
+svg.diagram, #labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: var(--diagram-h, 1080px);
+}
+svg.diagram { display: block; }
+#labels { pointer-events: none; }
+
+.hud { position: absolute; z-index: 10; }
+.hud-title { top: 34px; left: 44px; display: flex; align-items: baseline; gap: 18px; }
+.hud-title h1 { margin: 0; color: var(--ink); font-size: clamp(26px, 2.1vw, 38px); line-height: 1; font-weight: 700; letter-spacing: -.04em; }
+.hud-title h1 strong { color: var(--active); font-weight: 800; }
+.hud-title .kicker { display: none; }
+.corner { position:absolute; font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: .12em; text-transform: uppercase; z-index: 10; }
+.corner.tl-sub { top: 82px; left: 46px; }
+.corner.tr-sub { top: 60px; right: 50px; }
+
+.hud-pill {
+  top: 28px; right: 180px;
+  display: inline-flex; align-items:center; gap:10px;
+  padding: 12px 22px 12px 16px;
+  border: 1px solid var(--stroke);
+  background: rgba(12, 21, 36, .78);
+  backdrop-filter: blur(12px);
+  border-radius: 999px;
+  font-family: var(--mono); font-size: 13px; color: var(--ink);
+  box-shadow: 0 16px 44px rgba(0,0,0,.18);
+}
+.hud-pill .dot, .status-dot-small {
+  width: 12px; height: 12px; border-radius: 999px; background:#9aa1b3;
+  display: inline-block;
+}
+.hud-pill[data-state="connected"] .dot, .status-dot-small { background:#22c55e; box-shadow: 0 0 0 5px rgba(34,197,94,.15), 0 0 22px rgba(34,197,94,.45); }
+.hud-pill[data-state="connecting"] .dot { background:#f59e0b; box-shadow: 0 0 0 5px rgba(245,158,11,.15); animation: blink 1.2s ease-in-out infinite; }
+.hud-pill[data-state="disconnected"] .dot { background:#ef4444; box-shadow: 0 0 0 5px rgba(239,68,68,.15); }
+@keyframes blink { 50% { opacity: .35; } }
+
+.label { position:absolute; transform: translate(-50%, -50%); text-align:center; pointer-events:none; color: var(--ink); }
+.label .name { font-size: 19px; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 0 18px rgba(255,255,255,.09); }
+.label .name.mono { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.label .sub { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 9px; letter-spacing: .12em; text-transform: uppercase; }
+.backhaul-label .sub { color: var(--ink-2); }
+
+.sensor-label { position:absolute; transform: translate(-50%, 0); text-align:center; pointer-events:none; margin-top: 10px; white-space: nowrap; }
+.sensor-label .k { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: .09em; text-transform: uppercase; }
+.sensor-label .v { font-family: var(--mono); font-size: 19px; color: var(--ink); font-weight: 700; margin-top: 10px; min-height: 18px; }
+.sensor-label .v .u { font-weight: 500; color: var(--ink-2); margin-left: 4px; font-size: 11px; }
+.sensor-label .v.active { color: var(--active-soft); text-shadow: 0 0 12px var(--active-glow); }
+
+.node-card { position:absolute; transform: translate(-50%, -50%); width: 300px; pointer-events:none; }
+.node-card .row { display:flex; align-items:center; justify-content:center; gap: 12px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); letter-spacing: .05em; text-transform: none; }
+.node-card .row span + span::before { content: "•"; margin-right: 12px; color: var(--ink-3); }
+
+.rf-readout { position:absolute; transform: translate(-50%, 0); font-family: var(--mono); font-size: 13px; color: var(--ink-2); text-align:center; letter-spacing: .04em; background: rgba(12, 21, 36, .78); padding: 12px 18px; border-radius: 14px; border: 1px solid var(--stroke); box-shadow: 0 16px 40px rgba(0,0,0,.18); }
+.rf-readout::before { content:""; display:inline-block; width:11px; height:11px; border-radius:50%; background: var(--green); margin-right: 16px; box-shadow: 0 0 18px rgba(34,197,94,.55); }
+.rf-readout .k { color: var(--ink-3); margin-right: 4px; }
+.rf-readout .pair { margin: 0 8px; }
+
+.shape { fill: var(--panel); stroke: var(--stroke-strong); stroke-width: 2; transition: stroke .35s, fill .35s, filter .35s; }
+.shape-tint { fill: rgba(18, 30, 50, .82); }
+.shape.active, .router-body.active { stroke: var(--active); fill: rgba(31, 65, 116, .72); filter: drop-shadow(0 0 18px var(--active-glow)); }
+
+.wire { stroke: var(--wire); stroke-width: 2; fill: none; opacity: .9; }
+.wire.active { stroke: var(--active); opacity: 1; filter: drop-shadow(0 0 8px var(--active-glow)); }
+.rf-path { stroke: var(--rf); stroke-width: 2; fill:none; stroke-dasharray: 7 10; opacity: .92; }
+.rf-path.active { stroke: var(--active-soft); opacity: 1; filter: drop-shadow(0 0 8px var(--active-glow)); }
+.ip-path { stroke: var(--ip); stroke-width: 2.3; fill:none; opacity: .9; }
+.ip-path.active { stroke: var(--active); opacity: 1; filter: drop-shadow(0 0 10px var(--active-glow)); }
+.rf-arc { stroke: var(--active); stroke-width: 2; fill:none; opacity: .85; }
+.rf-arc.active { stroke: var(--active-soft); opacity: 1; filter: drop-shadow(0 0 8px var(--active-glow)); }
+.pulse-dot {
+  fill: var(--active) !important;
+  filter: drop-shadow(0 0 18px var(--active-glow));
+  opacity: 1;
+}
+.ripple {
+  fill: none;
+  stroke: var(--active);
+  stroke-width: 2;
+}
+.pulse-glow {
+  filter: drop-shadow(0 0 28px var(--active-glow));
+}
+.label.active .name { color: var(--active-soft); }
+
+/*Cloud and router*/
+.cloud-card { fill: rgba(14, 24, 40, .72); stroke: var(--stroke); stroke-width: 1.4; filter: drop-shadow(0 22px 54px rgba(0,0,0,.24)); }
+.cloud-fill { fill: rgba(13, 25, 44, .88); stroke: var(--active); stroke-width: 2.4; filter: drop-shadow(0 0 16px rgba(59,130,246,.50)); transition: stroke .35s, fill .35s, filter .35s; }
+.cloud-fill.active { stroke: var(--active-soft); fill: rgba(20, 48, 90, .88); filter: drop-shadow(0 0 26px var(--active-glow)); }
+.router-body { fill: #0f1b2d; stroke: var(--stroke-strong); filter: drop-shadow(0 18px 36px rgba(0,0,0,.32)); }
+.router-ant { stroke: #aab8ce; stroke-width: 7; stroke-linecap: round; opacity: .75; }
+.router-ant-glow { stroke: #d7e4f5; stroke-width: 6; stroke-linecap: round; opacity: .75; }
+.router-led { fill: var(--green); filter: drop-shadow(0 0 8px rgba(34,197,94,.8)); }
+.router-slot { stroke: #c7d2e3; stroke-width: 3; stroke-linecap: round; opacity: .85; }
+.router-slot.soft { opacity: .4; }
+.wifi-mark { stroke: var(--active); stroke-width: 4; fill: none; stroke-linecap: round; filter: drop-shadow(0 0 8px var(--active-glow)); }
+.wifi-dot { fill: var(--active); filter: drop-shadow(0 0 8px var(--active-glow)); }
+
+/*Sensor icons*/
+.sensor-badge { fill: rgba(12, 20, 34, .78); stroke: rgba(226, 232, 240, .42); stroke-width: 2; filter: drop-shadow(0 10px 24px rgba(0,0,0,.23)); }
+.sensor-ec { stroke: rgba(140,243,110,.55); }
+.sensor-temp { stroke: rgba(255,90,102,.55); }
+.sensor-depth { stroke: rgba(96,165,250,.58); }
+.sensor-icon-ec { fill: none; stroke: #e7f1ff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sensor-icon-ec-leaf { fill: none; stroke: var(--ec); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(140,243,110,.6)); }
+.sensor-icon-temp { stroke: #f4f8ff; filter: drop-shadow(0 0 7px rgba(255,90,102,.75)); }
+.sensor-icon-temp-fill { fill: var(--temp); stroke: #f4f8ff; stroke-width: 2; }
+.sensor-tick { stroke: var(--temp); stroke-width: 2; stroke-linecap: round; }
+.sensor-icon-depth { fill: none; stroke: var(--depth); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(96,165,250,.7)); }
+.sensor-icon-depth.tick { stroke: #d8e9ff; stroke-width: 2; }
+
+.dashboard-stats { position: fixed; left: 28px; bottom: 28px; z-index: 12; display: flex; align-items: center; gap: 22px; width: auto; right: auto; padding: 16px 22px; border: 1px solid var(--stroke); border-radius: 16px; background: rgba(12, 21, 36, .74); backdrop-filter: blur(12px); box-shadow: 0 18px 52px rgba(0,0,0,.28); font-family: var(--mono); color: var(--ink-2); font-size: 13px; }
+.stat-item { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+.stat-icon { color: var(--active); font-size: 24px; line-height: 1; text-shadow: 0 0 12px var(--active-glow); }
+.stat-sep { width: 1px; height: 24px; background: var(--stroke); }
+.legend { display: none; }
+
+@media (max-width: 900px) {
+  #stage { min-width: 1180px; }
+  body { overflow-x: auto; }
+  .hud-title h1 { font-size: 24px; }
+  .hud-pill { right: 24px; top: 72px; }
+  .corner.tr-sub { right: 24px; top: 118px; }
+}
+
+
+/* hide duplicate gateway-side RF arc groups to prevent overlapping visual artifacts */
+.rf-gateway-hidden { display: none; }
+.router-ant.active, .router-ant-glow.active, .wifi-mark.active { stroke: var(--active-soft); filter: drop-shadow(0 0 10px var(--active-glow)); }
+.wifi-dot.active { fill: var(--active-soft); filter: drop-shadow(0 0 10px var(--active-glow)); }
+
+
+svg .shape,
+svg .shape-tint,
+svg .router-body,
+svg .sensor-badge,
+svg .cloud-card {
+  fill: #0f1b2d !important;
+  stroke: rgba(180, 205, 240, 0.45) !important;
+}
+
+svg .cloud-fill {
+  fill: #10203a !important;
+  stroke: #3b82f6 !important;
+}
+
+svg .sensor-ec {
+  stroke: #63e86c !important;
+}
+
+svg .sensor-temp {
+  stroke: #ff5a66 !important;
+}
+
+svg .sensor-depth {
+  stroke: #60a5fa !important;
+}
+
+svg .shape.active,
+svg .router-body.active,
+svg .sensor-badge.active,
+svg .cloud-fill.active {
+  fill: #173864 !important;
+  stroke: #8bbcff !important;
+}
+
+
+#svg .shape:not(.active),
+#svg .shape-tint:not(.active),
+#svg .router-body:not(.active),
+#svg .sensor-badge:not(.active),
+#svg .cloud-card:not(.active) {
+  fill: #0f1b2d !important;
+  stroke: rgba(180, 205, 240, 0.45) !important;
+}
+
+#svg .cloud-fill:not(.active) {
+  fill: #10203a !important;
+  stroke: #3b82f6 !important;
+}
+
+#svg .sensor-ec:not(.active) {
+  fill: #0f1b2d !important;
+  stroke: #63e86c !important;
+}
+
+#svg .sensor-temp:not(.active) {
+  fill: #0f1b2d !important;
+  stroke: #ff5a66 !important;
+}
+
+#svg .sensor-depth:not(.active) {
+  fill: #0f1b2d !important;
+  stroke: #60a5fa !important;
+}
+
+#svg .shape.active,
+#svg .router-body.active,
+#svg .sensor-badge.active,
+#svg .cloud-fill.active {
+  fill: #173864 !important;
+  stroke: #8bbcff !important;
+}
+
+/*background*/
+:root {
+  --bg: #050c16;
+  --panel: rgba(6, 16, 29, 0.88);
+  --panel-2: rgba(8, 22, 39, 0.92);
+  --stroke: rgba(73, 95, 124, 0.55);
+  --stroke-strong: rgba(119, 146, 180, 0.62);
+  --ink: #f2f7ff;
+  --ink-2: #9db2cc;
+  --ink-3: #5f718a;
+  --active: #00c8ff;
+  --active-soft: #7be7ff;
+  --active-glow: rgba(0, 200, 255, 0.55);
+  --green: #00c8ff;
+  --temp: #ff9f1c;
+  --depth: #00c8ff;
+  --ec: #f2b705;
+  --wire: rgba(110, 132, 160, 0.45);
+  --rf: #00c8ff;
+  --ip: #7f91aa;
+}
+
+html, body {
+  background: #030812;
+  color: var(--ink);
+}
+
+#viewport {
+  background:
+    radial-gradient(900px 600px at 18% 42%, rgba(0, 200, 255, 0.13), transparent 68%),
+    radial-gradient(950px 620px at 72% 22%, rgba(242, 183, 5, 0.06), transparent 70%),
+    linear-gradient(135deg, #07111f 0%, #050c16 50%, #030812 100%);
+}
+
+#stage {
+  background:
+    linear-gradient(rgba(125, 160, 200, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 160, 200, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255,255,255,0.015), transparent 55%);
+  background-size: 48px 48px, 48px 48px, 100% 100%;
+  box-shadow: inset 0 0 190px rgba(0,0,0,.48);
+}
+
+.hud-title h1 {
+  color: #f5f8ff;
+  text-shadow: 0 0 22px rgba(0, 200, 255, .10);
+}
+
+.corner,
+.label .sub,
+.sensor-label .k {
+  color: #64768f;
+}
+
+.hud-pill,
+.rf-readout,
+.dashboard-stats {
+  background: rgba(5, 14, 26, .82);
+  border-color: rgba(89, 111, 141, .42);
+  color: #b8c8df;
+  box-shadow: 0 18px 54px rgba(0,0,0,.34);
+}
+
+.hud-pill[data-state="connected"] .dot,
+.status-dot-small,
+.rf-readout::before {
+  background: var(--active);
+  box-shadow: 0 0 0 5px rgba(0,200,255,.12), 0 0 22px rgba(0,200,255,.5);
+}
+
+/* Dark card fills. These prevent the browser-refresh grey SVG bug. */
+svg .shape,
+svg .shape-tint,
+svg .router-body,
+svg .sensor-badge,
+svg .cloud-card {
+  fill: #071525 !important;
+  stroke: rgba(118, 143, 174, 0.58) !important;
+}
+
+svg .cloud-card {
+  fill: rgba(6, 15, 27, 0.9) !important;
+  stroke: rgba(98, 121, 153, 0.62) !important;
+}
+
+svg .cloud-fill {
+  fill: rgba(5, 15, 28, 0.98) !important;
+  stroke: var(--active) !important;
+  filter: drop-shadow(0 0 18px rgba(0, 200, 255, .38));
+}
+
+svg .sensor-badge {
+  fill: rgba(5, 14, 26, 0.95) !important;
+}
+
+svg .sensor-ec {
+  stroke: var(--ec) !important;
+}
+
+svg .sensor-temp {
+  stroke: var(--temp) !important;
+}
+
+svg .sensor-depth {
+  stroke: var(--depth) !important;
+}
+
+svg .shape.active,
+svg .router-body.active,
+svg .sensor-badge.active,
+svg .cloud-fill.active {
+  fill: #092540 !important;
+  stroke: var(--active-soft) !important;
+  filter: drop-shadow(0 0 22px var(--active-glow));
+}
+
+/* Lines and motion */
+.wire {
+  stroke: rgba(127,145,170,.56);
+}
+
+.rf-path {
+  stroke: var(--rf);
+  opacity: .86;
+  stroke-dasharray: 6 11;
+}
+
+.ip-path {
+  stroke: var(--ip);
+  opacity: .9;
+}
+
+.rf-arc,
+.wifi-mark {
+  stroke: var(--active);
+}
+
+.router-led,
+.wifi-dot {
+  fill: var(--active);
+  filter: drop-shadow(0 0 10px rgba(0,200,255,.65));
+}
+
+.router-ant,
+.router-ant-glow,
+.router-slot {
+  stroke: #8fa4bf;
+}
+
+/* Sensor icon colours matching the reference */
+.sensor-icon-ec {
+  stroke: #eaf7ff;
+}
+.sensor-icon-ec-leaf {
+  stroke: var(--ec);
+  filter: drop-shadow(0 0 7px rgba(242,183,5,.6));
+}
+.sensor-icon-temp,
+.sensor-icon-temp-fill,
+.sensor-tick {
+  stroke: var(--temp);
+}
+.sensor-icon-temp-fill {
+  fill: var(--temp);
+}
+.sensor-icon-depth,
+.sensor-icon-depth.tick {
+  stroke: var(--depth);
+  filter: drop-shadow(0 0 7px rgba(0,200,255,.55));
+}
+
+.label .name {
+  color: #f6f8ff;
+}
+
+.node-card .row,
+.sensor-label .v,
+.rf-readout {
+  color: #d9e9ff;
+}
+
+.sensor-label .v.active,
+.label.active .name {
+  color: var(--active-soft);
+  text-shadow: 0 0 14px var(--active-glow);
+}
+
+.stat-icon {
+  color: var(--active);
+}

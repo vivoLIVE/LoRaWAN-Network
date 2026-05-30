@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LoRaWAN Network Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=final-dark-2" />
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- HUD -->
+    <div class="hud hud-title">
+      <h1>Smart Rice Field Monitoring Network</h1>
+    </div>
+    <div class="corner tl-sub" id="brokerLine"></div>
+
+    <div class="hud hud-pill" id="statusPill" data-state="connecting">
+      <span class="dot"></span>
+      <span id="statusText">connecting…</span>
+    </div>
+    <div class="corner tr-sub" id="appLine"></div>
+
+    <!-- SVG diagram (links, shapes, antennas) -->
+    <svg class="diagram" viewBox="0 0 1920 1080" preserveAspectRatio="none" id="svg">
+      <defs>
+        <marker id="ipArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 Z" fill="var(--ip)" />
+        </marker>
+        <marker id="ipArrowActive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 Z" fill="var(--active)" />
+        </marker>
+      </defs>
+
+      <!-- links rendered here by JS -->
+      <g id="links"></g>
+      <!-- shapes rendered here by JS -->
+      <g id="shapes"></g>
+      <!-- pulses rendered here by JS -->
+      <g id="pulses"></g>
+    </svg>
+
+    <!-- Label overlay (HTML for sharp text) -->
+    <div id="labels"></div>
+
+    
+
+    <!-- Caption strip -->
+    <div class="caption dashboard-stats">
+      <div class="stat-item"><span class="stat-icon">⌁</span><span id="captionMeta">Total uplinks received: 0</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><span class="status-dot-small"></span><span id="activeNodes">Active nodes: 0/0</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MQTT client -->
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+
+<script src="script.js?v=final-dark-2"></script>
+</body>
+</html>
